@@ -7,10 +7,12 @@
 
 import type { NormalizedJob, JobSource, UserProfile, SearchOverrides } from "./models.js";
 import { fetchRemoteOkJobs } from "./adapters/remoteok.js";
+import { fetchTheJobsApiJobs } from "./adapters/thejobsapi.js";
 import { fetchHnJobs } from "./adapters/hackernews.js";
 import { fetchSerpApiGoogleJobs } from "./adapters/serpapi-google-jobs.js";
 import {
   HN_WHO_IS_HIRING_ID,
+  THEJOBSAPI_MODE,
   SERPAPI_GOOGLE_JOBS_ENABLED,
 } from "./config.js";
 
@@ -39,11 +41,16 @@ export async function fetchAllJobs(profile: UserProfile, overrides?: SearchOverr
     fetchRemoteOkJobs(),
     fetchHnJobs(HN_WHO_IS_HIRING_ID),
     fetchSerpApiJobsIfEnabled(profile, overrides),
+    fetchTheJobsApiJobs(profile),
   ]);
 
   collectSourceResult("remoteok", jobsBySource[0], counts, errors, allJobs);
   collectSourceResult("hackernews", jobsBySource[1], counts, errors, allJobs);
   collectSourceResult("serpapi_google_jobs", jobsBySource[2], counts, errors, allJobs);
+
+  if (THEJOBSAPI_MODE !== "off") {
+    collectSourceResult("thejobsapi", jobsBySource[3], counts, errors, allJobs);
+  }
 
   return {
     jobs: deduplicate(allJobs),

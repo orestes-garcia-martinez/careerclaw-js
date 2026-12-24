@@ -23,7 +23,7 @@ export type ApplicationStatus =
 export type WorkMode = "remote" | "hybrid" | "onsite" | "any";
 
 /** Canonical source identifiers for job listings. */
-export type JobSource = "remoteok" | "hackernews" | "serpapi_google_jobs" | "unknown";
+export type JobSource = "remoteok" | "hackernews" | "serpapi_google_jobs" | "thejobsapi" | "unknown";
 
 // ---------------------------------------------------------------------------
 // Core domain types

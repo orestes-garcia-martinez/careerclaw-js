@@ -17,3 +17,4 @@ export {
   SerpApiRateLimitError,
   SerpApiRequestError,
 } from "./serpapi-google-jobs.js";
+export { fetchTheJobsApiJobs } from "./thejobsapi.js";

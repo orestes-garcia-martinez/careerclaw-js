@@ -5,7 +5,7 @@
  * Run: npm test
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { deduplicate } from "../sources.js";
 import { emptyProfile } from "../models.js";
 import type { NormalizedJob, UserProfile } from "../models.js";
@@ -151,7 +151,11 @@ describe("deduplicate", () => {
 describe("fetchAllJobs — adapter stubs", () => {
   beforeEach(() => {
     vi.resetModules();
+    vi.doUnmock("../config.js");
+    vi.stubEnv("CAREERCLAW_THEJOBSAPI_MODE", "off");
   });
+
+  afterEach(() => vi.unstubAllEnvs());
 
   it("merges results from both sources", async () => {
     vi.doMock("../adapters/remoteok.js", () => ({
@@ -254,6 +258,20 @@ describe("fetchAllJobs — adapter stubs", () => {
     expect(result.jobs).toHaveLength(1);
     expect(result.jobs[0]!.source).toBe("serpapi_google_jobs");
     expect(result.counts["serpapi_google_jobs"]).toBe(1);
+  });
+
+  it("reports The Jobs API failures without losing other sources", async () => {
+    vi.stubEnv("CAREERCLAW_THEJOBSAPI_MODE", "account");
+    vi.stubEnv("CAREERCLAW_THEJOBSAPI_KEY", "");
+    vi.doMock("../adapters/remoteok.js", () => ({
+      fetchRemoteOkJobs: async () => [makeJob({ job_id: "r1" })],
+    }));
+    vi.doMock("../adapters/hackernews.js", () => ({ fetchHnJobs: async () => [] }));
+    vi.doMock("../adapters/serpapi-google-jobs.js", () => ({ fetchSerpApiGoogleJobs: async () => [] }));
+    const { fetchAllJobs } = await import("../sources.js");
+    const result = await fetchAllJobs(makeProfile());
+    expect(result.errors.thejobsapi).toContain("CAREERCLAW_THEJOBSAPI_KEY");
+    expect(result.jobs[0]?.job_id).toBe("r1");
   });
 
   it("deduplicates cross-source duplicates", async () => {
