@@ -6,7 +6,7 @@ Run it as a **standalone Node.js CLI** or install the **[CareerClaw skill from C
 
 ## What CareerClaw does
 
-- Fetches listings from RemoteOK and Hacker News Who’s Hiring. You can optionally add Google Jobs results through SerpApi.
+- Fetches listings from RemoteOK and Hacker News Who’s Hiring. You can optionally add Google Jobs through SerpApi and US listings from The Jobs API.
 - Ranks openings using your skills, experience, salary preferences, and preferred work mode.
 - Shows matching signals so you can decide which roles are worth a closer look.
 - Drafts outreach for top matches using templates.
@@ -117,6 +117,23 @@ For remote profiles, CareerClaw uses SerpApi’s remote filter. For hybrid and o
 | `CAREERCLAW_SERPAPI_GOOGLE_JOBS_GL` | Google country code for search results. |
 | `CAREERCLAW_SERPAPI_GOOGLE_JOBS_HL` | Language for Google results. |
 | `CAREERCLAW_SERPAPI_GOOGLE_JOBS_NO_CACHE` | Requests fresh results, which can consume additional search credits. |
+
+## Optional: US listings from The [Jobs API](https://thejobsapi.com/)
+
+Set `CAREERCLAW_THEJOBSAPI_MODE=demo` to try the shared sample of 500 US jobs,
+refreshed daily at midnight UTC. No account or key is needed. A specific role
+or city can return no matches in the sample.
+
+For full US search, set `CAREERCLAW_THEJOBSAPI_MODE=account` and supply
+`CAREERCLAW_THEJOBSAPI_KEY` in your environment. Each run uses your account
+allowance, up to 25 records across three requests. A key alone leaves this
+source off. Set the mode to `off` to disable it again.
+
+Both modes send the first target role as a title filter. Remote profiles request
+remote jobs. For onsite and hybrid profiles, use a US city such as `Austin, TX`
+in the location field. This source uses city matching without a radius.
+CareerClaw stores annualized USD pay, so weekly rates are multiplied by 52.
+A ceiling without a positive minimum leaves the salary floor unset.
 
 ## Local files and privacy
 

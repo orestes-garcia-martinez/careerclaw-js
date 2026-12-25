@@ -80,6 +80,10 @@ export const HN_API_BASE = "https://hacker-news.firebaseio.com/v0";
 /** Maximum number of HN comment IDs to fetch per briefing run. */
 export const HN_MAX_COMMENTS = 200;
 
+/** A key alone never opts a profile into metered searches. */
+export const THEJOBSAPI_MODE = process.env["CAREERCLAW_THEJOBSAPI_MODE"]?.trim() || "off";
+export const THEJOBSAPI_KEY = process.env["CAREERCLAW_THEJOBSAPI_KEY"]?.trim();
+
 /** SerpApi Search API base URL. */
 export const SERPAPI_API_BASE = "https://serpapi.com/search.json";
 
