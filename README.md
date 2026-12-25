@@ -132,6 +132,8 @@ source off. Set the mode to `off` to disable it again.
 Both modes send the first target role as a title filter. Remote profiles request
 remote jobs. For onsite and hybrid profiles, use a US city such as `Austin, TX`
 in the location field. This source uses city matching without a radius.
+CareerClaw stores annualized USD pay, so weekly rates are multiplied by 52.
+A ceiling without a positive minimum leaves the salary floor unset.
 
 ## Local files and privacy
 

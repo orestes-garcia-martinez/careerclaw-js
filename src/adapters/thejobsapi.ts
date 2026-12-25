@@ -12,7 +12,10 @@ function normalize(job: unknown): NormalizedJob | null {
   if (typeof title !== "string" || !title.trim() || typeof organization !== "string" || !organization.trim()) return null;
   if (typeof url !== "string" || !/^https?:\/\//i.test(url) || !URL.canParse(url)) return null;
 
-  const annual = isRecord(salary) && salary.currency === "USD" && salary.period === "YEAR" ? salary : null;
+  const pay = isRecord(salary) && salary.currency === "USD" ? salary : null;
+  const factor = pay?.period === "WEEK" ? 52 : pay?.period === "YEAR" ? 1 : null;
+  const annual = (value: unknown) =>
+    factor && typeof value === "number" && Number.isFinite(value) && value > 0 ? value * factor : null;
   const mode = work_arrangement === "hybrid" || work_arrangement === "onsite" || work_arrangement === "remote"
     ? work_arrangement : job.remote === true ? "remote" : null;
   const labels = Array.isArray(locations)
@@ -26,8 +29,8 @@ function normalize(job: unknown): NormalizedJob | null {
     description: typeof job.description_text === "string" ? job.description_text : "",
     url,
     source: "thejobsapi",
-    salary_min: typeof annual?.min === "number" && Number.isFinite(annual.min) && annual.min > 0 ? annual.min : null,
-    salary_max: typeof annual?.max === "number" && Number.isFinite(annual.max) && annual.max > 0 ? annual.max : null,
+    salary_min: annual(pay?.min),
+    salary_max: annual(pay?.max),
     work_mode: mode,
     experience_years: null,
     posted_at: typeof job.posted_at === "string" && Number.isFinite(Date.parse(job.posted_at)) ? job.posted_at : null,
