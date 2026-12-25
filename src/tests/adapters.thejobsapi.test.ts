@@ -46,12 +46,14 @@ it("bounds account records and keeps the key out of the URL", async () => {
   const search = await adapter("account", "example");
   const jobs = Array.from({ length: 30 }, (_, i) => ({
     ...posting, url: `https://example.org/jobs/${i}`,
-    salary: { min: 80000, currency: "USD", period: "YEAR" },
+    salary: { min: i === 0 ? 80000 : 0, max: 95000, currency: "USD", period: i === 2 ? "WEEK" : "YEAR" },
   }));
   const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ jobs, next_cursor: "more" }));
   const results = await search({ ...profile, work_mode: "remote" }, fetchFn);
   expect(results).toHaveLength(25);
   expect(results[0]?.salary_min).toBe(80000);
+  expect(results[1]).toMatchObject({ salary_min: null, salary_max: 95000 });
+  expect(results[2]).toMatchObject({ salary_min: null, salary_max: null });
   expect(fetchFn).toHaveBeenCalledOnce();
   const [input, init] = fetchFn.mock.calls[0]!;
   expect(new Headers(init?.headers).get("authorization")).toBe("Bearer example");
